@@ -1,0 +1,4 @@
+.env
+inputs/
+__pycache__/
+.venv/
