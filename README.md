@@ -20,6 +20,17 @@ Without it, just paste your input into `inputs/dayNN.txt`.
 
 Other options: `python run.py 5` (a specific day), `-p 1` (one part), `-e` (example only).
 
+## Tests
+
+```bash
+python3 -m pytest              # every day's example answers + your own tests
+python3 -m pytest -k day03     # just one day
+```
+
+`tests/test_examples.py` checks each day's `EXAMPLE` against `EXAMPLE_PART1`/`EXAMPLE_PART2`
+(skipped until you fill them in). For extra cases, write `test_*` functions right in
+`days/dayNN.py`; pytest picks them up. Install pytest with `pip install -r requirements.txt` if needed.
+
 ## Helpers (`aoc.py`, already imported in every day)
 
 - `ints(s)`: every integer in a string, negatives included

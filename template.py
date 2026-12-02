@@ -22,3 +22,8 @@ def part1(data: str):
 def part2(data: str):
     items = parse(data)
     return None
+
+
+# Optional extra tests for this day (pytest finds test_* functions here too):
+# def test_parse():
+#     assert parse("1 2\n3 4") == ["1 2", "3 4"]
