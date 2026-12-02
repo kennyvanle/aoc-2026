@@ -13,6 +13,7 @@ import argparse
 import datetime as dt
 import importlib
 import os
+import re
 import sys
 import time
 import urllib.request
@@ -76,8 +77,8 @@ def fetch_input(day: int) -> None:
 
 def new_day(day: int) -> None:
     for folder, name, template in [
-        (DAYS, f"day{day:02d}.py", "day.py"),
-        (TESTS, f"test_day{day:02d}.py", "test_day.py"),
+        (DAYS, f"day{day:02d}.py", "day.py.tmpl"),
+        (TESTS, f"test_day{day:02d}.py", "test_day.py.tmpl"),
     ]:
         folder.mkdir(exist_ok=True)
         path = folder / name
@@ -117,11 +118,12 @@ def run(day: int, parts: list[int]) -> None:
 def main() -> None:
     load_env()
     ap = argparse.ArgumentParser(description="Advent of Code 2026 runner")
-    ap.add_argument("day", nargs="?", type=int, default=None)
+    ap.add_argument("day", nargs="?", default=None, help="day number, or a file like days/day03.py")
     ap.add_argument("-p", "--part", type=int, choices=[1, 2])
     ap.add_argument("--new", action="store_true", help="scaffold the day and fetch input")
     args = ap.parse_args()
-    day = args.day or today()
+    digits = re.findall(r"\d+", Path(args.day).name) if args.day else []
+    day = int(digits[-1]) if digits else today()
     if args.new:
         new_day(day)
     else:

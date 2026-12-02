@@ -33,6 +33,5 @@ def test_part1_example():
     assert part1(EXAMPLE) == 186276
 
 
-@pytest.mark.skip(reason="part 2 not unlocked yet")
 def test_part2_example():
-    assert part2(EXAMPLE) == None  # replace None with the puzzle's example answer
+    assert part2(EXAMPLE) == 193050

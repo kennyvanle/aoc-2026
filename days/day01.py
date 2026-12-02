@@ -10,17 +10,20 @@ def parse(data: str):
 
 def part1(data: str):
     items = parse(data)
-    values = {}
-    for item in items:
-        if item in values:
-            values[item] += 1
-        else:
-            values[item] = 1
-        print(f"Item: {item}, Count: {values[item]}")
-    return None
+    top3 = Counter(items).most_common(3)
+    print(f"Top 3 most common items: {top3}")
+    product = 1
+    for item, _ in top3:
+        product *= int(item)
+    return product
 
 
 def part2(data: str):
     items = parse(data)
-    return None
+    bottom3 = Counter(items).most_common()[:-4:-1]
+    print(f"Bottom 3 least common items: {bottom3}")
+    product = 1
+    for item, _ in bottom3:
+        product *= int(item)
+    return product
 
