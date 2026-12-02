@@ -11,25 +11,29 @@ cp .env.example .env
 Then put your `session` cookie from adventofcode.com into `AOC_SESSION` in `.env`.
 Without it, just paste your input into `inputs/dayNN.txt`.
 
-## Daily workflow
+## Daily workflow (test-first)
 
-1. `python run.py --new` creates `days/dayNN.py` for today and downloads the input.
-2. Paste the puzzle's example into `EXAMPLE` and its answer into `EXAMPLE_PART1`.
-3. Write `part1` (and later `part2`) in `days/dayNN.py`.
-4. `python run.py` checks the example (✅/❌), then prints the answer for your real input.
+1. `python3 run.py --new` creates `days/dayNN.py` (your solution) and
+   `tests/test_dayNN.py` (its tests) for today, and downloads the input.
+2. In `tests/test_dayNN.py`, paste the puzzle's example into `EXAMPLE`, put the example
+   answer in `test_part1_example`, and delete its `@pytest.mark.skip` line.
+3. `python3 -m pytest tests/test_dayNN.py` should fail (red). Write `part1` until it passes.
+4. `python3 run.py` prints the answers for your real input.
+5. Repeat for Part 2.
 
-Other options: `python run.py 5` (a specific day), `-p 1` (one part), `-e` (example only).
+Other runner options: `python3 run.py 5` (a specific day), `-p 1` (one part only).
 
 ## Tests
 
 ```bash
-python3 -m pytest              # every day's example answers + your own tests
-python3 -m pytest -k day03     # just one day
+python3 -m pytest                       # every day
+python3 -m pytest tests/test_day03.py   # one day
+python3 -m pytest -x                    # stop at the first failure
 ```
 
-`tests/test_examples.py` checks each day's `EXAMPLE` against `EXAMPLE_PART1`/`EXAMPLE_PART2`
-(skipped until you fill them in). For extra cases, write `test_*` functions right in
-`days/dayNN.py`; pytest picks them up. Install pytest with `pip install -r requirements.txt` if needed.
+Tests only call `part1`/`part2` with puzzle text and check the answer, so you can
+restructure the solution freely. Add more `test_*` functions to a day's test file for
+extra cases. Install pytest with `pip install -r requirements.txt` if needed.
 
 ## Helpers (`aoc.py`, already imported in every day)
 

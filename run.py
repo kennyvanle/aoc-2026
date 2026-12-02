@@ -3,8 +3,9 @@
     python run.py            # run today's puzzle
     python run.py 3          # run day 3
     python run.py 3 -p 1     # only part 1
-    python run.py 3 -e       # only the example (skip real input)
-    python run.py 3 --new    # create days/day03.py and fetch input
+    python run.py 3 --new    # create days/day03.py + tests/test_day03.py and fetch input
+
+Example tests live in tests/ and run with: python3 -m pytest
 """
 from __future__ import annotations
 
@@ -21,6 +22,8 @@ YEAR = 2026
 ROOT = Path(__file__).parent
 DAYS = ROOT / "days"
 INPUTS = ROOT / "inputs"
+TESTS = ROOT / "tests"
+TEMPLATES = ROOT / "templates"
 sys.path.insert(0, str(ROOT))
 
 
@@ -72,13 +75,18 @@ def fetch_input(day: int) -> None:
 
 
 def new_day(day: int) -> None:
-    DAYS.mkdir(exist_ok=True)
-    sol = DAYS / f"day{day:02d}.py"
-    if sol.exists():
-        print(f"{sol.relative_to(ROOT)} already exists")
-    else:
-        sol.write_text((ROOT / "template.py").read_text().replace("{day}", str(day)))
-        print(f"Created {sol.relative_to(ROOT)}")
+    for folder, name, template in [
+        (DAYS, f"day{day:02d}.py", "day.py"),
+        (TESTS, f"test_day{day:02d}.py", "test_day.py"),
+    ]:
+        folder.mkdir(exist_ok=True)
+        path = folder / name
+        if path.exists():
+            print(f"{path.relative_to(ROOT)} already exists")
+            continue
+        text = (TEMPLATES / template).read_text()
+        path.write_text(text.replace("{day}", str(day)).replace("{dd}", f"{day:02d}"))
+        print(f"Created {path.relative_to(ROOT)}")
     fetch_input(day)
     print(f"https://adventofcode.com/{YEAR}/day/{day}")
 
@@ -89,34 +97,21 @@ def timed(fn, data):
     return result, (time.perf_counter() - start) * 1000
 
 
-def run(day: int, parts: list[int], example_only: bool) -> None:
+def run(day: int, parts: list[int]) -> None:
     if not (DAYS / f"day{day:02d}.py").exists():
         new_day(day)
     mod = importlib.import_module(f"days.day{day:02d}")
+    path = input_path(day)
+    if not path.exists() or not path.read_text().strip():
+        fetch_input(day)
+    data = path.read_text() if path.exists() else ""
+    if not data.strip():
+        print(f"No input yet - paste it into {path.relative_to(ROOT)}")
+        return
     print(f"--- Day {day} ---")
     for p in parts:
-        fn = getattr(mod, f"part{p}")
-        expected = getattr(mod, f"EXAMPLE_PART{p}", None)
-        if mod.EXAMPLE.strip():
-            got, ms = timed(fn, mod.EXAMPLE)
-            if expected is None:
-                status = "(no expected answer set)"
-            elif got == expected:
-                status = "✅"
-            else:
-                status = f"❌ expected {expected!r}"
-            print(f"Part {p} example: {got!r} {status}  [{ms:.1f} ms]")
-        if example_only:
-            continue
-        path = input_path(day)
-        if not path.exists() or not path.read_text().strip():
-            fetch_input(day)
-        data = path.read_text() if path.exists() else ""
-        if not data.strip():
-            print(f"Part {p}: no input in {path.relative_to(ROOT)}")
-            continue
-        got, ms = timed(fn, data)
-        print(f"Part {p}:         {got!r}  [{ms:.1f} ms]")
+        got, ms = timed(getattr(mod, f"part{p}"), data)
+        print(f"Part {p}: {got!r}  [{ms:.1f} ms]")
 
 
 def main() -> None:
@@ -124,14 +119,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Advent of Code 2026 runner")
     ap.add_argument("day", nargs="?", type=int, default=None)
     ap.add_argument("-p", "--part", type=int, choices=[1, 2])
-    ap.add_argument("-e", "--example", action="store_true", help="only run the example")
     ap.add_argument("--new", action="store_true", help="scaffold the day and fetch input")
     args = ap.parse_args()
     day = args.day or today()
     if args.new:
         new_day(day)
     else:
-        run(day, [args.part] if args.part else [1, 2], args.example)
+        run(day, [args.part] if args.part else [1, 2])
 
 
 if __name__ == "__main__":
