@@ -26,4 +26,3 @@ def part2(data: str):
     for item, _ in bottom3:
         product *= int(item)
     return product
-
